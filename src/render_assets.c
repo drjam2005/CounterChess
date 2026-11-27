@@ -511,8 +511,8 @@ void renderHistory(HistoryObject* objects, int historyCount, int clientID){
 		}
 
 		if(isTwist) {
-			DrawText("Twist!!!", xStart + squareSize/2.0f, rowY + 5,
-				FONT_SIZE, BLACK);
+			DrawText(objects[i].message, xStart + squareSize/2.0f, rowY + 2,
+				13, BLACK);
 			continue;
 		}
 

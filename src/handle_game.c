@@ -294,7 +294,8 @@ bool handleGameState(GameState* gameState, fromClientPacketQueue* currentPacketQ
 		if(isTwisted) {
 			fromServerPacket serverPacket = {0};
 			serverPacket.packetType = PACKET_INFORM_PLAYER_SNAPSHOT_TWIST;
-			strcpy(serverPacket.snapshotMessage, "some twists po");
+			snprintf(serverPacket.snapshotMessage, sizeof serverPacket.snapshotMessage,
+				"Some %s\npieces changed!", snapshotMoveColor == COLOR_WHITE ? "WHITE" : "BLACK");
 			queueServerPacketAll(serverPacket, *gameState, stru);
 		}
 		
