@@ -345,6 +345,7 @@ int main(int argc, char** argv) {
 
 	// initialize rendering
 	SetTraceLogLevel(LOG_NONE);
+	SetConfigFlags(FLAG_WINDOW_ALWAYS_RUN);
 	InitWindow(800, 600, "CounterChess: Server");
 	SetTargetFPS(60);
 	SetExitKey(KEY_NULL);
