@@ -38,4 +38,4 @@ to change and optimization and correctness
 
 Run `make` for the hot-reload build or `make RELEASE=1` for the static build.
 Build outputs stay in `build/`; object files mirror the source directories.
-`./game.sh` forwards its arguments to Make.
+Run `./game.sh` to build the release version directly with GCC on machines without Make.

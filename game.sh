@@ -15,9 +15,10 @@ declare -a HEADER_FILES=($(find ./include/ -type f | sort | grep -E [A-Za-z0-9_]
 LIBS="-L ./vendor/X11/lib -L ./vendor/raylib/lib/ -Wl,-rpath,./vendor/X11/lib -l:libraylib.a -lX11 -lm"
 
 # check for hot reloading and dependecies
+RELEASE=1
 if [[ -n "$RELEASE" ]]; then
 	COMPILEFLAGS="-O0"
-	BUILD_CLIENT=("./build/client.o" "./build/helpers.o" "./build/my_structs.o" "./build/chess_board.o" "./build/chess_moves.o" "./vendor/alpha/piece_assets.o" "./build/render_assets.o" "./build/render_assets.o" "./build/packets.o")
+	BUILD_CLIENT=("./build/client.o" "./build/helpers.o" "./build/my_structs.o" "./build/chess_board.o" "./build/chess_moves.o" "./vendor/alpha/piece_assets.o" "./build/plug_client.o" "./build/render_assets.o" "./build/packets.o")
 	BUILD_SERVER=("./build/server.o" "./build/helpers.o" "./build/my_structs.o" "./build/chess_board.o" "./build/chess_moves.o" "./build/handle_game.o" "./build/plug_server.o" "./build/packets.o")
 else		
 	COMPILEFLAGS="-O0 -rdynamic -DRELOAD"
@@ -150,7 +151,6 @@ else
 	}
 
 	# calling the functions	
-	build_shared_lib
 	build_objects
 	build_binaries
 fi
