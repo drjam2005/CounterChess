@@ -257,6 +257,12 @@ int main(int argc, char** argv) {
 		// game loop
 		promotionOpenedThisFrame = false;
 
+		gameEnded =
+			gameState.isCheckmate ||
+			gameState.isDraw ||
+			gameState.isStalemate ||
+			gameState.noTime;
+
 		bool packetsHandled;
 		{
 			pthread_mutex_lock(&currentServerPacketQueue);
@@ -302,19 +308,15 @@ int main(int argc, char** argv) {
 
 		if(gameState.isCheckmate) {
 			render_checkmate_screen(gameState.checkedColor);
-			gameEnded = true;
 		}
 		if(gameState.isStalemate) {
 			render_stalemate_screen();
-			gameEnded = true;
 		}
 		if(gameState.isDraw) {
 			render_draw_screen();
-			gameEnded = true;
 		}
 		if(gameState.noTime) {
 			render_no_time_screen(gameState.noTimeID);
-			gameEnded = true;
 		}
 
 		if(isPromoting) {

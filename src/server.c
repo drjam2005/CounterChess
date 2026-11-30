@@ -448,6 +448,9 @@ int main(int argc, char** argv) {
 			gameState.isStalemate = false;
 			gameState.isDraw = false;
 			gameState.isRotated = false;
+			gameState.noTime = false;
+			gameState.player1TimeLeft = 300.0f;
+			gameState.player2TimeLeft = 300.0f;
 			gameState.checkedColor = COLOR_NONE;
 			gameState.currentPlayerIDTurn = 1;
 			gameState.currentColorTurn = COLOR_WHITE;
