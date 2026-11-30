@@ -32,9 +32,11 @@ int enqueueServerPacketQueue(struct fromServerPacketQueue* queue, struct fromSer
 }
 
 int frontClientPacketQueue(const struct fromClientPacketQueue* queue, struct fromClientPacket* packetOut) {
+	if (queue == NULL)
+		return -1;
 	if (queue->size == 0)
 		return -2;
-	if (queue == NULL || packetOut == NULL || queue->size == 0 ||
+	if (packetOut == NULL || queue->size == 0 ||
 		queue->size > MAX_QUEUE_SIZE || queue->front >= MAX_QUEUE_SIZE)
 		return -1;
 
@@ -43,9 +45,11 @@ int frontClientPacketQueue(const struct fromClientPacketQueue* queue, struct fro
 }
 
 int frontServerPacketQueue(const struct fromServerPacketQueue* queue, struct fromServerPacket* packetOut) {
+	if (queue == NULL)
+		return -1;
 	if (queue->size == 0)
 		return -2;
-	if (queue == NULL || packetOut == NULL || queue->size > MAX_QUEUE_SIZE || queue->front >= MAX_QUEUE_SIZE)
+	if (packetOut == NULL || queue->size > MAX_QUEUE_SIZE || queue->front >= MAX_QUEUE_SIZE)
 		return -1;
 
 	*packetOut = queue->data[queue->front];
@@ -53,9 +57,11 @@ int frontServerPacketQueue(const struct fromServerPacketQueue* queue, struct fro
 }
 
 int popClientPacketQueue(struct fromClientPacketQueue* queue) {
+	if (queue == NULL)
+		return -1;
 	if (queue->size == 0)
 		return -2;
-	if (queue == NULL || queue->size > MAX_QUEUE_SIZE ||
+	if (queue->size > MAX_QUEUE_SIZE ||
 		queue->front >= MAX_QUEUE_SIZE)
 		return -1;
 
@@ -65,9 +71,11 @@ int popClientPacketQueue(struct fromClientPacketQueue* queue) {
 }
 
 int popServerPacketQueue(struct fromServerPacketQueue* queue) {
+	if (queue == NULL)
+		return -1;
 	if (queue->size == 0)
 		return -2;
-	if (queue == NULL || queue->size > MAX_QUEUE_SIZE ||
+	if (queue->size > MAX_QUEUE_SIZE ||
 		queue->front >= MAX_QUEUE_SIZE)
 		return -1;
 
