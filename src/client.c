@@ -175,6 +175,7 @@ void updateBoard(GameState* gameState);
 void render_checkmate_screen(enum PIECE_COLOR clr);
 void render_stalemate_screen();
 void render_draw_screen();
+void render_no_time_screen(int id);
 void get_promotion_piece(PiecePosition position, enum PIECE_COLOR clr);
 
 int handleConnection(const char* port, const char* addr, int* stableSocketFD);
@@ -191,7 +192,8 @@ int main(int argc, char** argv) {
 
 	memset(&gameState, 0, sizeof gameState);
 	memset(messageBox, 0, sizeof messageBox);
-	strcpy(messageBox, "Message...");
+
+	bool gameEnded = false;
 
 
 	// initialize rendering
@@ -268,7 +270,8 @@ int main(int argc, char** argv) {
 			stopPacketSender();
 		}
 
-		updateBoard(&gameState);
+		if(!gameEnded)
+			updateBoard(&gameState);
 
 		BeginDrawing();
 		ClearBackground(WHITE);
@@ -294,14 +297,24 @@ int main(int argc, char** argv) {
 		else
 			DrawText("Waiting for Players...", 100 + UI_X_OFFSET, 100, 20, BLACK);
 
+		plug.renderMessages(gameMessages, currentIndex, clientID, storedMessageCount);
+		plug.renderHistory(history, storedHistoryCount, clientID);
+
 		if(gameState.isCheckmate) {
 			render_checkmate_screen(gameState.checkedColor);
+			gameEnded = true;
 		}
 		if(gameState.isStalemate) {
 			render_stalemate_screen();
+			gameEnded = true;
 		}
 		if(gameState.isDraw) {
 			render_draw_screen();
+			gameEnded = true;
+		}
+		if(gameState.noTime) {
+			render_no_time_screen(gameState.noTimeID);
+			gameEnded = true;
 		}
 
 		if(isPromoting) {
@@ -330,8 +343,6 @@ int main(int argc, char** argv) {
 			}
         }
 
-		plug.renderMessages(gameMessages, currentIndex, clientID, storedMessageCount);
-		plug.renderHistory(history, storedHistoryCount, clientID);
 		EndDrawing();
 	}
 	stopPacketSender();
@@ -357,6 +368,16 @@ void render_checkmate_screen(enum PIECE_COLOR clr) {
 	}
 	return;
 }
+void render_no_time_screen(int id) {
+	if(id == clientID) {
+		DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), GetColor(0xFFFFFF55));
+		DrawText("YOU RAN OUT OF TIME, YOU LOSE!\n", 100, 100, 40, BLACK);
+	} else {
+		DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), GetColor(0xFFFFFF55));
+		DrawText("THEY RAN OUT OF TIME, YOU WIN!\n", 100, 100, 40, BLACK);
+	}
+	return;
+}
 
 void render_stalemate_screen() {
 
@@ -373,6 +394,7 @@ void render_draw_screen() {
 
 	return;
 }
+
 
 static void submit_promotion(enum PIECE_TYPE pieceType) {
 	fromClientPacket packet = {0};

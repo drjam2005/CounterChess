@@ -27,10 +27,12 @@ typedef struct GameState {
 	// chessBoard
 	struct ChessBoard currentChessBoard;
 	bool isRotated;
-	enum PIECE_COLOR checkedColor;
 	bool isCheckmate;
 	bool isStalemate;
 	bool isDraw;
+	bool noTime;
+	enum PIECE_COLOR checkedColor;
+	int noTimeID;
 	enum PIECE_COLOR stalematedColor;
 } GameState;
 

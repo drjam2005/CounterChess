@@ -120,11 +120,20 @@ TWISTS_DONE randomizeBoard(GameState* state, queueServerStruct stru){
 bool handleGameState(GameState* gameState, fromClientPacketQueue* currentPacketQueue, struct GameInfo gameInfo, queueServerStruct stru) {
 	// handle game loop
 	// PACKET HANDLING
-	if(gameState->playerIDtoColor[1] == gameState->currentColorTurn) {
+	if(gameState->gameStarted && gameState->playerIDtoColor[1] == gameState->currentColorTurn) {
 		gameState->player1TimeLeft -= GetFrameTime();
-	} else if(gameState->playerIDtoColor[2] == gameState->currentColorTurn) {
+		if(gameState->player1TimeLeft <= 0) {
+			gameState->noTime = true;
+			gameState->noTimeID = 1;
+		}
+	} else if(gameState->gameStarted && gameState->playerIDtoColor[2] == gameState->currentColorTurn) {
 		gameState->player2TimeLeft -= GetFrameTime();
+		if(gameState->player2TimeLeft <= 0) {
+			gameState->noTime = true;
+			gameState->noTimeID = 2;
+		}
 	}
+
 
 	while (currentPacketQueue->size > 0) {
 		fromClientPacket packet;
@@ -315,6 +324,10 @@ bool handleGameState(GameState* gameState, fromClientPacketQueue* currentPacketQ
 	// send all players the current game state
 	if (gameInfo.broadcastGameState) {
 		printf("gameState has been updated, broadcasting...\n");
+		queueGameState(*gameState, stru);
+	}
+
+	if(gameState->noTime) {
 		queueGameState(*gameState, stru);
 	}
 
