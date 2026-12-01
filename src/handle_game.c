@@ -120,16 +120,20 @@ TWISTS_DONE randomizeBoard(GameState* state, queueServerStruct stru){
 bool handleGameState(GameState* gameState, fromClientPacketQueue* currentPacketQueue, struct GameInfo gameInfo, queueServerStruct stru) {
 	// handle game loop
 	// PACKET HANDLING
-	if(gameState->gameStarted && gameState->playerIDtoColor[1] == gameState->currentColorTurn) {
+	bool clockRunning = gameState->gameStarted && !gameState->isCheckmate &&
+		!gameState->isStalemate && !gameState->isDraw && !gameState->noTime;
+	if(clockRunning && gameState->playerIDtoColor[1] == gameState->currentColorTurn) {
 		gameState->player1TimeLeft -= GetFrameTime();
 		if(gameState->player1TimeLeft <= 0) {
 			gameState->noTime = true;
+			gameState->player1TimeLeft = 0;
 			gameState->noTimeID = 1;
 		}
-	} else if(gameState->gameStarted && gameState->playerIDtoColor[2] == gameState->currentColorTurn) {
+	} else if(clockRunning && gameState->playerIDtoColor[2] == gameState->currentColorTurn) {
 		gameState->player2TimeLeft -= GetFrameTime();
 		if(gameState->player2TimeLeft <= 0) {
 			gameState->noTime = true;
+			gameState->player2TimeLeft = 0;
 			gameState->noTimeID = 2;
 		}
 	}
@@ -155,7 +159,7 @@ bool handleGameState(GameState* gameState, fromClientPacketQueue* currentPacketQ
 
 		if(packet.packetType == PACKET_SEND_MOVE) {
 			if (!gameState->gameStarted || gameState->currentPlayerCount != MAX_PLAYERS ||
-				gameState->isCheckmate || gameState->isStalemate || gameState->isDraw)
+				gameState->isCheckmate || gameState->isStalemate || gameState->isDraw || gameState->noTime)
 				continue;
 
 			if (packet.chosenStart.x < 0 || packet.chosenStart.x >= 8 ||

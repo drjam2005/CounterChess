@@ -17,10 +17,7 @@
 #include "../include/helpers.h"
 #include "../include/my_structs.h"
 #include "../vendor/raylib/include/raylib.h"
-#define RAYGUI_CUSTOM_ICONS
-#define RAYGUI_ICON_MAX_FONT_BACKED 257
-#define RAYGUI_ICON_FONT_ATLAS_PADDING 1
-#include "../include/chess/chess_piece_iconset.h"
+#include "../vendor/raylib/include/raymath.h"
 #define RAYGUI_IMPLEMENTATION
 #include "../vendor/raylib/include/raygui.h"
 #include "../include/render_assets.h"
@@ -211,11 +208,6 @@ int main(int argc, char** argv) {
 		if(IsKeyPressed(KEY_R) && IsKeyDown(KEY_LEFT_CONTROL)) {
 			reloadPlugClient(&plug);
 		}
-		if(gameState.playerIDtoColor[1] == gameState.currentColorTurn) {
-			gameState.player1TimeLeft -= GetFrameTime();
-		} else 
-			gameState.player2TimeLeft -= GetFrameTime();
-
 		if(!argumentsProvided) {
 			BeginDrawing();
 			ClearBackground(RAYWHITE);
@@ -257,12 +249,6 @@ int main(int argc, char** argv) {
 		// game loop
 		promotionOpenedThisFrame = false;
 
-		gameEnded =
-			gameState.isCheckmate ||
-			gameState.isDraw ||
-			gameState.isStalemate ||
-			gameState.noTime;
-
 		bool packetsHandled;
 		{
 			pthread_mutex_lock(&currentServerPacketQueue);
@@ -274,6 +260,19 @@ int main(int argc, char** argv) {
 		if (!packetsHandled) {
 			fprintf(stderr, "failed to process incoming packet queue\n");
 			stopPacketSender();
+		}
+
+		gameEnded =
+			gameState.isCheckmate ||
+			gameState.isDraw ||
+			gameState.isStalemate ||
+			gameState.noTime;
+
+		if (gameState.gameStarted && !gameEnded) {
+			if (gameState.playerIDtoColor[1] == gameState.currentColorTurn)
+				gameState.player1TimeLeft = Clamp(gameState.player1TimeLeft - GetFrameTime(), 0, 300.0f);
+			else if (gameState.playerIDtoColor[2] == gameState.currentColorTurn)
+				gameState.player2TimeLeft = Clamp(gameState.player2TimeLeft - GetFrameTime(), 0, 300.0f);
 		}
 
 		if(!gameEnded)
